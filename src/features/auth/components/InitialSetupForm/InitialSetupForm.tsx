@@ -1,0 +1,103 @@
+import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { useNavigate } from 'react-router-dom';
+import { registerInitialUser } from '@/features/auth/api/authApi';
+import { HttpError } from '@/api/client';
+
+const schema = z.object({
+  username: z
+    .string()
+    .trim()
+    .min(3, 'Use de 3 a 64 caracteres.')
+    .max(64, 'Use de 3 a 64 caracteres.'),
+  password: z
+    .string()
+    .min(12, 'A senha deve ter de 12 a 128 caracteres.')
+    .max(128, 'A senha deve ter de 12 a 128 caracteres.'),
+  bootstrapKey: z.string().min(1, 'Informe a chave temporária de instalação.'),
+});
+type SetupValues = z.infer<typeof schema>;
+
+export function InitialSetupForm() {
+  const navigate = useNavigate();
+  const [formError, setFormError] = useState('');
+  const form = useForm<SetupValues>({ resolver: zodResolver(schema) });
+  const mutation = useMutation({
+    mutationFn: registerInitialUser,
+    retry: false,
+    onSuccess: () => navigate('/login', { replace: true, state: { setupComplete: true } }),
+    onError: (error) =>
+      setFormError(
+        error instanceof HttpError && error.status === 429
+          ? 'Muitas tentativas. Aguarde um minuto e tente novamente.'
+          : error instanceof HttpError && error.status === 401
+            ? 'Chave de instalação inválida. Confirme-a com a pessoa responsável pela instalação.'
+            : error instanceof HttpError && error.status === 409
+              ? 'A conta inicial já foi criada.'
+              : error.message,
+      ),
+  });
+  const fields: { name: keyof SetupValues; label: string; type?: string; autoComplete: string }[] =
+    [
+      { name: 'username', label: 'Usuário', autoComplete: 'username' },
+      {
+        name: 'password',
+        label: 'Senha (12 a 128 caracteres)',
+        type: 'password',
+        autoComplete: 'new-password',
+      },
+      {
+        name: 'bootstrapKey',
+        label: 'Chave temporária de instalação',
+        type: 'password',
+        autoComplete: 'off',
+      },
+    ];
+
+  return (
+    <form
+      className="w-full space-y-4"
+      onSubmit={form.handleSubmit((values) => {
+        setFormError('');
+        mutation.mutate(values);
+      })}
+    >
+      {fields.map(({ name, label, type, autoComplete }) => (
+        <label className="block text-sm font-semibold" htmlFor={name} key={name}>
+          {label}
+          <input
+            id={name}
+            type={type ?? 'text'}
+            autoComplete={autoComplete}
+            className="mt-2 h-12 w-full rounded-xl border border-[#ddd3e2] px-3 font-normal"
+            {...form.register(name)}
+          />
+          {form.formState.errors[name] && (
+            <span role="alert" className="mt-1 block text-xs font-normal text-[#8a2a2a]">
+              {form.formState.errors[name]?.message}
+            </span>
+          )}
+        </label>
+      ))}
+      {formError && (
+        <p role="alert" className="rounded-xl bg-[#fdf0f0] p-3 text-sm text-[#8a2a2a]">
+          {formError}
+        </p>
+      )}
+      <p className="text-xs text-[var(--text-muted)]">
+        A chave é usada apenas nesta configuração inicial. Remova-a da configuração do servidor após
+        criar a conta.
+      </p>
+      <button
+        className="h-12 w-full rounded-[14px] bg-[var(--primary)] px-4 font-semibold text-white disabled:opacity-60"
+        disabled={mutation.isPending}
+        type="submit"
+      >
+        {mutation.isPending ? 'Configurando…' : 'Criar conta inicial'}
+      </button>
+    </form>
+  );
+}

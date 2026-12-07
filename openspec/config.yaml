@@ -1,0 +1,14 @@
+schema: spec-driven
+deprecated: false
+context: |
+  Projeto: Crochês da Ida Frontend, SPA exclusivamente frontend; backend separado em C# / ASP.NET Core.
+  Stack: React, TypeScript strict, Vite, Tailwind CSS 4, shadcn/ui, Lucide React, React Router, Redux Toolkit, TanStack Query, React Hook Form, Zod, Jest, React Testing Library, ESLint, Prettier e OpenSpec. Hospedagem futura na Vercel.
+  Arquitetura: Feature-Based Architecture; infraestrutura compartilhada em app/api/components/lib e regras por feature.
+  Referências obrigatórias: docs/architecture.md, docs/design.md, docs/ESCOPO_TELAS_FRONTEND.md, docs/prototype.md e openspec/specs/frontend/spec.md. Preservar documentos fonte.
+  Componentes: PascalCase, diretório próprio por componente, implementação/teste/index juntos; aplicar também a componentes shadcn/ui.
+  Testes são obrigatórios para os componentes e lógica adicionados; incluir testes significativos colocalizados.
+  Separar estado Redux global de UI, TanStack Query remoto, React Hook Form formulários, Zod validação, useState local e React Router navegação. Não duplicar dados remotos no Redux.
+  Usar fetch nativo por cliente HTTP centralizado. Respeitar contratos, limitações e erros da API; não inventar endpoints nem expor segredos em VITE_.
+  Autenticação: usar JWT Bearer emitido por POST /api/auth/login; POST /api/auth/register é somente o bootstrap da conta única. Guardar token e expiresAt em sessionStorage, fora do Redux, nunca senha/segredos. O cliente central injeta Bearer, trata 401 limpando a sessão sem retry e as rotas de negócio são protegidas.
+  O escopo atual exclui catálogo público, personalizações, encomendas, feiras, perfis e gestão de usuários; não usar Supabase Auth.
+  Divergência documentada: a antiga frontend-spec.md descrevia catálogo público, encomendas e Supabase Auth; o escopo atualizado e o backend confirmam painel protegido com JWT próprio. Não expandir além do escopo atualizado sem aprovação explícita.
