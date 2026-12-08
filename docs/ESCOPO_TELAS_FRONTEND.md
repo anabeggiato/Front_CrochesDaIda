@@ -62,7 +62,7 @@ Exibir cartões com quantidade de vendas, descontos e valor total, além de grá
 
 Listar nome, slug, descrição e situação ativa. Criar/editar com esses mesmos campos; excluir com confirmação.
 
-- Rotas: `GET/POST /api/collections`, `GET/PUT/DELETE /api/collections/{id}`.
+- Rotas: `GET/POST /api/collections`, `GET/PUT/DELETE /api/collections/{id}` (incluindo `PUT /api/collections/{id}`).
 - Nome obrigatório. Uma coleção usada por produtos pode não ser excluível por restrição do banco.
 - A resposta de exclusão possui atualmente a propriedade `nessage` (erro de digitação); não depender dela para confirmar sucesso.
 
@@ -71,7 +71,7 @@ Listar nome, slug, descrição e situação ativa. Criar/editar com esses mesmos
 Listar nome, descrição e situação ativa. Criar/editar/excluir com confirmação.
 
 - Rotas: `GET/POST /api/categories`, `GET/PUT/DELETE /api/categories/{id}`.
-- Nome obrigatório. Categoria associada a produto pode não ser excluível por restrição do banco.
+- Nome obrigatório. `DELETE /api/categories/{id}` retorna `409 Conflict` com `{ "code": "category_in_use", "message": "..." }` quando há produtos vinculados; nesse caso, oferecer desativar via `PUT /api/categories/{id}` com os dados atuais e `isActive: false`.
 
 ### 6. Canais de venda
 
@@ -91,21 +91,21 @@ Listar nome, descrição e situação ativa. Criar/editar/excluir com confirmaç
 
 - Estados de carregamento, lista vazia, erro de conexão, não encontrado e sucesso.
 - Confirmação antes de excluir cadastros e cancelar venda.
-- Mensagens legíveis para erros `400` (dados inválidos), `404` (registro ausente), `409` (conflito de estoque/status) e erros de persistência.
+- Mensagens legíveis para erros `400` (dados inválidos), `404` (registro ausente), `409` (conflito de estoque/status ou categoria vinculada) e erros de persistência.
 - Valores monetários em reais; datas apresentadas no fuso de São Paulo. Enviar datas em ISO 8601 com offset.
 - Recarregar dados de produto após venda/cancelamento para refletir o estoque atualizado.
 - Não há filtros ou paginação nas listas de produtos, coleções, categorias e canais; a tela deve comportar listas completas.
 
 ## Limitações e alinhamentos recomendados na API
 
-Estes pontos afetam diretamente a implementação do frontend e devem ser alinhados antes de fechar os contratos:
+Estes pontos afetam diretamente a implementação do frontend e devem ser considerados ao integrar os contratos:
 
-1. `GET /api/products` e `GET /api/products/{id}` não retornam `CategoryId`, embora o `PUT` exija esse ID. A leitura individual também não retorna `Slug` da coleção nem categoria; incluir IDs/nomes relacionados no DTO facilitaria o formulário.
+1. `GET /api/products` e `GET /api/products/{id}` retornam `CategoryId`, necessário para preservar a categoria no `PUT`. A leitura individual não retorna `Slug` da coleção nem nomes relacionados; usar os IDs e os cadastros auxiliares para preencher nomes.
 2. `POST /api/products` espera `CollectionId` e `CategoryId`; valida a categoria, mas não verifica a coleção. Uma coleção inexistente pode resultar em erro de banco.
 3. A tela de produto precisa de nomes relacionados, mas hoje os DTOs de produto retornam IDs, enquanto as listas auxiliares podem fornecer o mapeamento.
 4. Os endpoints de criar/editar/excluir item de venda existem no código, mas não estão registrados no `Program.cs`. O fluxo disponível e consistente é criar itens dentro de `POST /api/sales`; a API registrada não oferece manutenção individual dos itens.
-5. A exclusão de coleção devolve `nessage`; padronizar para `message`. Também há uma rota de atualização de coleção registrada como `api/collections/{id}` sem barra inicial; validar o endereço efetivo e padronizá-lo.
-6. Algumas exclusões retornam erro de banco genérico quando há relacionamentos; seria melhor retornar `409 Conflict` com mensagem que indique o vínculo impeditivo.
+5. A exclusão de coleção devolve `nessage`; o frontend não deve depender desse campo para confirmar sucesso. A atualização usa o caminho canônico `PUT /api/collections/{id}`.
+6. A exclusão de categoria identifica produtos vinculados com `409 Conflict` e código `category_in_use`. Exclusões de coleções e canais ainda podem retornar erro de persistência genérico quando há relacionamentos; o frontend deve manter o registro e comunicar a falha sem afirmar a causa.
 7. Não há autenticação/autorização nem contrato OpenAPI encontrado. Antes de expor o painel fora do ambiente local, definir autenticação e publicar documentação da API.
 
 ## Fora do escopo suportado hoje
@@ -133,7 +133,7 @@ Esta seção detalha os campos que devem aparecer no protótipo e a relação de
 | Estoque atual | `StockQuantity` | Inteiro, somente leitura na ficha | Alterar em ação/modal separado via `PATCH /api/products/{id}/stock`; não negativo. |
 | Identificador | `Id` | UUID, oculto | Gerado pelo backend e usado para abrir/editar/excluir. |
 
-Na lista, planejar colunas nome, categoria, coleção, preço, disponibilidade e estoque. Os DTOs atuais de produto não trazem `CategoryId` nem os nomes relacionados; para protótipo, esses rótulos podem ser resolvidos cruzando os IDs de produto com `GET /api/categories` e `GET /api/collections`. A resposta individual inclui `CollectionId`, mas não `CategoryId`, o que limita preencher a edição com segurança até o contrato ser corrigido.
+Na lista, planejar colunas nome, categoria, coleção, preço, disponibilidade e estoque. Os DTOs de produto trazem IDs, mas não nomes relacionados; resolver os rótulos cruzando `CategoryId` e `CollectionId` com `GET /api/categories` e `GET /api/collections`. A resposta individual também inclui `CategoryId`, permitindo preencher a edição sem inferir a associação pelo nome.
 
 ### Processo: manter coleção
 

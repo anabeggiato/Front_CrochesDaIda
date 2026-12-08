@@ -1,0 +1,1 @@
+export { SalesChannelsPage } from './SalesChannelsPage';

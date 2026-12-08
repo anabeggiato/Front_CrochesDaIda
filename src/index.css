@@ -32,10 +32,17 @@
   --text: #2a1633;
   --text-muted: #6b5a73;
   --danger: #a63d2f;
+  --danger-bg: #fdf0f0;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+}
+
+@layer components {
+  .form-control {
+    @apply min-h-11 w-full rounded-xl border border-[#ddd3e2] bg-white px-3 py-2 text-sm font-normal text-[var(--text)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)];
+  }
 }

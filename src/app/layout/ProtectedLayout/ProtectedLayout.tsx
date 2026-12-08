@@ -59,7 +59,11 @@ export function ProtectedLayout() {
           {navItems.map(([label, href]) => (
             <Link
               aria-current={location.pathname === href ? 'page' : undefined}
-              className="rounded-xl px-3 py-3 text-sm text-[var(--text)] hover:bg-[var(--tint)]"
+              className={`rounded-xl px-3 py-3 text-sm hover:bg-[var(--tint)] ${
+                location.pathname === href
+                  ? 'bg-[var(--tint)] font-semibold text-[var(--primary-dark)]'
+                  : 'text-[var(--text)]'
+              }`}
               key={href}
               to={href}
             >
@@ -67,7 +71,7 @@ export function ProtectedLayout() {
             </Link>
           ))}
         </nav>
-        <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-4">
+        <div className="mt-5 flex flex-col items-stretch gap-3 pt-4">
           <span className="text-xs text-[var(--text-muted)]">
             Sessão expira em{' '}
             {now === null
@@ -75,7 +79,7 @@ export function ProtectedLayout() {
               : `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`}
           </span>
           <button
-            className="min-h-11 rounded-xl px-3 text-sm font-semibold text-[var(--primary)]"
+            className="min-h-11 rounded-xl border border-[#ddd3e2] bg-white px-3 text-sm font-semibold text-[var(--primary-dark)]"
             onClick={logout}
             type="button"
           >
@@ -83,7 +87,7 @@ export function ProtectedLayout() {
           </button>
         </div>
       </aside>
-      <main className="min-h-screen flex-1 p-6 md:ml-[220px] md:p-10">
+      <main className="min-h-screen min-w-0 flex-1 p-6 md:ml-[220px] md:p-10">
         <Outlet />
       </main>
     </div>

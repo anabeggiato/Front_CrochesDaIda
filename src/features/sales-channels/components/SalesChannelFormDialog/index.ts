@@ -1,0 +1,1 @@
+export { SalesChannelFormDialog } from './SalesChannelFormDialog';
