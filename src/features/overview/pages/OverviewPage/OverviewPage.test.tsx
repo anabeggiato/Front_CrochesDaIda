@@ -37,6 +37,9 @@ describe('OverviewPage', () => {
     expect(screen.getByText('2')).toBeInTheDocument();
     expect(screen.getByText('R$ 12,50')).toBeInTheDocument();
     expect(screen.getByText('R$ 187,50')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Gráficos e canais de vendas' })).toHaveClass(
+      'xl:grid-cols-[minmax(0,2.2fr)_minmax(280px,0.8fr)]',
+    );
   });
 
   it('communicates loading state', () => {
@@ -101,5 +104,26 @@ describe('OverviewPage', () => {
       expect.any(String),
       false,
     );
+  });
+
+  it('changes chart options without changing the date range or summary indicators', () => {
+    render(<OverviewPage />);
+    const startDate = screen.getByLabelText('Data inicial') as HTMLInputElement;
+    const endDate = screen.getByLabelText('Data final') as HTMLInputElement;
+    const initialStartDate = startDate.value;
+    const initialEndDate = endDate.value;
+
+    fireEvent.change(screen.getByLabelText('Agrupar por'), { target: { value: 'month' } });
+    fireEvent.change(screen.getByLabelText('Visualização do gráfico'), {
+      target: { value: 'line' },
+    });
+
+    expect(screen.getByRole('heading', { name: 'Faturamento por mês' })).toBeInTheDocument();
+    expect(screen.getByRole('list')).toHaveAttribute('data-chart-type', 'line');
+    expect(startDate).toHaveValue(initialStartDate);
+    expect(endDate).toHaveValue(initialEndDate);
+    expect(screen.getByText('2')).toBeInTheDocument();
+    expect(screen.getByText('R$ 12,50')).toBeInTheDocument();
+    expect(screen.getByText('R$ 187,50')).toBeInTheDocument();
   });
 });

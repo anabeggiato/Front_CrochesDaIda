@@ -104,9 +104,15 @@ export function OverviewPage() {
             />
           </section>
 
-          <div className="mt-6 grid min-w-0 gap-4 lg:grid-cols-[1.4fr_1fr]">
+          <div
+            aria-label="Gráficos e canais de vendas"
+            className="mt-6 grid min-w-0 items-stretch gap-4 xl:grid-cols-[minmax(0,2.2fr)_minmax(280px,0.8fr)]"
+            role="group"
+          >
             <DailyRevenueChart
               data={summary.byDay.map(({ date, totalAmount }) => ({ date, totalAmount }))}
+              endDate={endDate}
+              startDate={startDate}
             />
             <SalesByChannelTable data={summary.byChannel} />
           </div>
