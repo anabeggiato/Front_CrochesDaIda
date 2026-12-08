@@ -45,7 +45,7 @@ export function InitialSetupForm() {
       { name: 'username', label: 'Usuário', autoComplete: 'username' },
       {
         name: 'password',
-        label: 'Senha (12 a 128 caracteres)',
+        label: 'Senha',
         type: 'password',
         autoComplete: 'new-password',
       },
@@ -66,21 +66,44 @@ export function InitialSetupForm() {
       })}
     >
       {fields.map(({ name, label, type, autoComplete }) => (
-        <label className="block text-sm font-semibold" htmlFor={name} key={name}>
-          {label}
+        <div key={name}>
+          <label className="block text-sm font-semibold" htmlFor={name}>
+            {label}
+          </label>
           <input
             id={name}
             type={type ?? 'text'}
             autoComplete={autoComplete}
-            className="mt-2 h-12 w-full rounded-xl border border-[#ddd3e2] px-3 font-normal"
+            aria-invalid={Boolean(form.formState.errors[name])}
+            aria-describedby={
+              [
+                name === 'password' ? 'password-hint' : null,
+                form.formState.errors[name] ? `${name}-error` : null,
+              ]
+                .filter(Boolean)
+                .join(' ') || undefined
+            }
+            className="mt-2 h-12 w-full rounded-xl border border-[#ddd3e2] bg-white px-3 font-normal transition outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
             {...form.register(name)}
           />
           {form.formState.errors[name] && (
-            <span role="alert" className="mt-1 block text-xs font-normal text-[#8a2a2a]">
+            <span
+              id={`${name}-error`}
+              role="alert"
+              className="mt-1 block text-xs font-normal text-[#8a2a2a]"
+            >
               {form.formState.errors[name]?.message}
             </span>
           )}
-        </label>
+          {name === 'password' && (
+            <span
+              id="password-hint"
+              className="mt-1 block text-xs font-normal text-[var(--text-muted)]"
+            >
+              Use de 12 a 128 caracteres.
+            </span>
+          )}
+        </div>
       ))}
       {formError && (
         <p role="alert" className="rounded-xl bg-[#fdf0f0] p-3 text-sm text-[#8a2a2a]">
@@ -92,7 +115,7 @@ export function InitialSetupForm() {
         criar a conta.
       </p>
       <button
-        className="h-12 w-full rounded-[14px] bg-[var(--primary)] px-4 font-semibold text-white disabled:opacity-60"
+        className="min-h-11 w-full rounded-[14px] bg-[var(--primary)] px-4 font-semibold text-white transition hover:bg-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-60"
         disabled={mutation.isPending}
         type="submit"
       >

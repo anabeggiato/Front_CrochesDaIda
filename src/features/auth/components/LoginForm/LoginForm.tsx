@@ -60,12 +60,14 @@ export function LoginForm() {
         <input
           id="username"
           autoComplete="username"
-          className="mt-2 h-12 w-full rounded-xl border border-[#ddd3e2] px-3 font-normal"
+          aria-invalid={Boolean(form.formState.errors.username)}
+          aria-describedby={form.formState.errors.username ? 'username-error' : undefined}
+          className="mt-2 h-12 w-full rounded-xl border border-[#ddd3e2] bg-white px-3 font-normal transition outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
           {...form.register('username')}
         />
       </label>
       {form.formState.errors.username && (
-        <p role="alert" className="text-sm text-[#8a2a2a]">
+        <p id="username-error" role="alert" className="mt-1 text-sm text-[#8a2a2a]">
           Informe um usuário válido.
         </p>
       )}
@@ -75,12 +77,14 @@ export function LoginForm() {
           id="password"
           type="password"
           autoComplete="current-password"
-          className="mt-2 h-12 w-full rounded-xl border border-[#ddd3e2] px-3 font-normal"
+          aria-invalid={Boolean(form.formState.errors.password)}
+          aria-describedby={form.formState.errors.password ? 'password-error' : undefined}
+          className="mt-2 h-12 w-full rounded-xl border border-[#ddd3e2] bg-white px-3 font-normal transition outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
           {...form.register('password')}
         />
       </label>
       {form.formState.errors.password && (
-        <p role="alert" className="text-sm text-[#8a2a2a]">
+        <p id="password-error" role="alert" className="mt-1 text-sm text-[#8a2a2a]">
           Informe sua senha.
         </p>
       )}
@@ -90,7 +94,7 @@ export function LoginForm() {
         </p>
       )}
       <button
-        className="h-12 w-full rounded-[14px] bg-[var(--primary)] px-4 font-semibold text-white disabled:opacity-60"
+        className="min-h-11 w-full rounded-[14px] bg-[var(--primary)] px-4 font-semibold text-white transition hover:bg-[var(--primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-60"
         disabled={mutation.isPending}
         type="submit"
       >

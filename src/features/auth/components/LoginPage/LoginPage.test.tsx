@@ -19,4 +19,36 @@ describe('LoginPage', () => {
     expect(screen.getByRole('heading', { name: 'Entrar no painel' })).toBeInTheDocument();
     expect(screen.queryByLabelText('Chave temporária de instalação')).not.toBeInTheDocument();
   });
+
+  it('shows the expired-session notice separately from the form', () => {
+    render(
+      <Provider store={store}>
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter initialEntries={[{ pathname: '/login', state: { expired: true } }]}>
+            <LoginPage />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </Provider>,
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Sessão expirada ou credenciais inválidas. Entre novamente.',
+    );
+  });
+
+  it('shows setup completion as a status notice', () => {
+    render(
+      <Provider store={store}>
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter initialEntries={[{ pathname: '/login', state: { setupComplete: true } }]}>
+            <LoginPage />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </Provider>,
+    );
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Conta inicial criada. Entre com seu usuário e senha.',
+    );
+  });
 });
