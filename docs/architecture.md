@@ -106,7 +106,7 @@ Redux Toolkit: estado global de interface realmente compartilhado. TanStack Quer
 
 Cliente HTTP centralizado usando fetch, base URL em `VITE_API_BASE_URL`, tratamento de respostas e erros tipados. Adaptadores por feature; componentes visuais não fazem fetch diretamente. Não colocar segredos em variáveis VITE_*. Respeitar contratos reais, sem inventar endpoints ou campos. Tratar 400, 404, 409 e falhas de conexão. Invalidar produtos após venda/cancelamento e atualizar consultas afetadas. Valores monetários em centavos para cálculos locais; servidor autoritativo. Exibir BRL e datas em America/Sao_Paulo; enviar ISO 8601 com offset conforme contrato.
 
-Pendências: CategoryId ausente nos DTOs de leitura de produto impede edição segura; não inferir categoria sem identificador. Slug ausente no detalhe de coleção: usar listagem conforme escopo. Contrato OpenAPI ainda precisa ser publicado. Unidades de dimensões e peso ainda a confirmar. A sessão JWT não tem refresh token nem revogação imediata.
+Os DTOs de leitura de produto incluem `CategoryId`, necessário para edição segura; nomes de categoria e coleção devem ser resolvidos pelos cadastros auxiliares. Slug ausente no detalhe de coleção: usar listagem conforme escopo. Contrato OpenAPI ainda precisa ser publicado. A sessão JWT não tem refresh token nem revogação imediata.
 
 ## 8. Testes e qualidade
 
