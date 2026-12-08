@@ -1,0 +1,1 @@
+export { SaleDetailDialog } from './SaleDetailDialog';
